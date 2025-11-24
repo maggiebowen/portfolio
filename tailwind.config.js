@@ -8,6 +8,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
+        display: ['"Rubik Bubbles"', 'cursive'],
       },
       colors: {
         background: '#1a0b2e',

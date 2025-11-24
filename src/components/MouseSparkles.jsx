@@ -1,25 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 const MouseSparkles = () => {
-    const [sparkles, setSparkles] = useState([]);
+    const mouseX = useMotionValue(-100);
+    const mouseY = useMotionValue(-100);
+
+    const springConfig = { damping: 25, stiffness: 200 };
+    const x = useSpring(mouseX, springConfig);
+    const y = useSpring(mouseY, springConfig);
 
     useEffect(() => {
-        let count = 0;
         const handleMouseMove = (e) => {
-            const newSparkle = {
-                id: count++,
-                x: e.clientX,
-                y: e.clientY,
-                size: Math.random() * 4 + 1,
-                color: '#FFFF00', // Yellow
-            };
-
-            setSparkles(prev => [...prev.slice(-20), newSparkle]);
-
-            setTimeout(() => {
-                setSparkles(prev => prev.filter(s => s.id !== newSparkle.id));
-            }, 500);
+            mouseX.set(e.clientX);
+            mouseY.set(e.clientY);
         };
 
         window.addEventListener('mousemove', handleMouseMove);
@@ -27,27 +20,17 @@ const MouseSparkles = () => {
     }, []);
 
     return (
-        <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
-            <AnimatePresence>
-                {sparkles.map(sparkle => (
-                    <motion.div
-                        key={sparkle.id}
-                        initial={{ opacity: 1, scale: 0, x: sparkle.x, y: sparkle.y }}
-                        animate={{ opacity: 0, scale: 1, x: sparkle.x + (Math.random() - 0.5) * 20, y: sparkle.y + (Math.random() - 0.5) * 20 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5 }}
-                        style={{
-                            position: 'absolute',
-                            width: sparkle.size,
-                            height: sparkle.size,
-                            backgroundColor: sparkle.color,
-                            borderRadius: '50%',
-                            boxShadow: `0 0 ${sparkle.size * 2}px ${sparkle.color}`
-                        }}
-                    />
-                ))}
-            </AnimatePresence>
-        </div>
+        <motion.div
+            className="pointer-events-none fixed top-0 left-0 z-50 mix-blend-screen"
+            style={{
+                x,
+                y,
+                translateX: '-50%',
+                translateY: '-50%',
+            }}
+        >
+            <div className="w-[200px] h-[200px] rounded-full bg-[radial-gradient(circle,rgba(255,255,0,0.6)_0%,rgba(255,255,0,0)_70%)] blur-xl" />
+        </motion.div>
     );
 };
 
